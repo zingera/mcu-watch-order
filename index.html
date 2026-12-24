@@ -91,17 +91,19 @@ nav{position:sticky;top:0;z-index:50;background:rgba(10,10,12,.88);backdrop-filt
 .filters::-webkit-scrollbar{display:none}
 .fgroup{display:flex;align-items:center;gap:4px;flex-wrap:nowrap;flex:none;background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:4px}
 .flabel{font-size:12px;font-weight:700;color:var(--faint);padding-inline:7px 3px;white-space:nowrap;flex:none}
-.filters button{height:36px;padding:0 12px;border-radius:9px;border:1px solid transparent;background:transparent;color:var(--muted);font-size:14.5px;font-weight:600;transition:.15s;white-space:nowrap;flex:none}
+.filters button{height:36px;padding:0 12px;border-radius:9px;border:1.5px solid transparent;background:transparent;color:var(--muted);font-size:14.5px;font-weight:600;transition:.15s;white-space:nowrap;flex:none}
 .filters button:hover{color:var(--ink)}
-.filters button.on{background:var(--yellow);color:#111;border-color:var(--yellow);font-weight:800}
+/* active filter: strong-color contour on a light tint of the same color */
+.filters button.on{background:color-mix(in srgb,var(--yellow) 18%,transparent);color:var(--yellow);border-color:var(--yellow);font-weight:800}
 /* phase nav: same segmented-chip language as the type/universe filters,
-   but grouped by saga and single-select — the active phase fills with its saga color */
+   but grouped by saga and single-select — the active phase gets a contour
+   in its saga color on a light tint of that color */
 .chips{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .phase-group{display:flex;align-items:center;gap:4px;flex-wrap:nowrap;flex:none;background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:4px}
 .chip-label{font-size:12px;font-weight:800;color:var(--hue);padding-inline:7px 3px;white-space:nowrap;flex:none}
-.chip{height:36px;padding:0 12px;border-radius:9px;border:1px solid transparent;background:transparent;color:var(--muted);font-size:14.5px;font-weight:600;transition:.15s;white-space:nowrap;flex:none}
+.chip{height:36px;padding:0 12px;border-radius:9px;border:1.5px solid transparent;background:transparent;color:var(--muted);font-size:14.5px;font-weight:600;transition:.15s;white-space:nowrap;flex:none}
 .chip:hover{color:var(--ink);background:color-mix(in srgb,var(--hue) 14%,transparent)}
-.chip.on{background:var(--hue);color:#111;border-color:var(--hue);font-weight:800}
+.chip.on{background:color-mix(in srgb,var(--hue) 18%,transparent);color:var(--hue);border-color:var(--hue);font-weight:800}
 .progress{height:3px;background:rgba(255,255,255,.07)}
 .progress i{display:block;height:100%;width:0;background:var(--yellow);transition:width .1s linear}
 .status{color:var(--muted);font-size:14px;padding:14px 2px 0}
