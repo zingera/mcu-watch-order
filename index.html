@@ -31,7 +31,7 @@ gtag('config', 'G-NXMMEWMMDT');
   --yellow:#ffe854; --yellow-dim:rgba(255,232,84,.14);
   --line:rgba(255,255,255,.09);
   --infinity:#ffb02e; --multi:#a78bfa; --mutants:#3ddc97; --bonus:#7cc4ff;
-  --nav-h:134px; --top-h:56px;
+  --nav-h:134px; --top-h:56px; --mini-h:52px;
   color-scheme:dark;
 }
 *{box-sizing:border-box;margin:0;padding:0}
@@ -64,13 +64,21 @@ h1{font-size:clamp(26px,5.4vw,40px);font-weight:900;letter-spacing:-.5px;line-he
 #socialFoot a::after{top:auto;bottom:calc(100% + 9px);transform:translate(-50%,-4px)}
 .social a:hover::after,.social a:focus-visible::after{opacity:1;transform:translate(-50%,0)}
 .social svg{width:19px;height:19px;fill:currentColor}
-/* ---------- mini header (mobile only, rules in the mobile block) ---------- */
-/* compact brand bar above the sticky search + chips stack: logo left,
-   social right. It shares the search row's show/hide state (in on scroll
-   up, out on scroll down) and only once the main header is well past, so
-   the two never show together. Fixed, so showing it never pushes the
-   list; the sticky rows below slide down to make room. */
-.mini-head{display:none}
+/* ---------- mini header ---------- */
+/* compact brand bar above the sticky search + chips stack: logo right,
+   social left, aligned to the content column on wide screens. It only
+   appears once the main header is well past, so the two never show
+   together. On mobile it shares the search row's show/hide state (in on
+   scroll up, out on scroll down); on desktop it simply appears past the
+   intro and stays. Fixed, so showing it never pushes the list; the
+   sticky rows below slide down to make room. Hidden state is
+   visibility:hidden so its links leave the tab order. */
+.mini-head{display:flex;position:fixed;top:0;left:0;right:0;z-index:55;height:var(--mini-h);align-items:center;justify-content:space-between;padding-inline:max(16px,calc((100% - 880px)/2 + 16px));background:rgba(10,10,12,.94);backdrop-filter:blur(14px);border-bottom:1px solid var(--line);transform:translateY(-100%);visibility:hidden;transition:transform .28s ease,visibility 0s linear .28s}
+body.mini-on .mini-head{transform:none;visibility:visible;transition:transform .28s ease}
+.mini-logo{width:38px;height:38px;border-radius:50%;flex:none;border:2px solid var(--yellow);object-fit:cover;background:var(--yellow)}
+.mini-social{margin-top:0;gap:6px;direction:rtl}
+.mini-social a{width:38px;height:38px;border-radius:11px}
+.mini-social svg{width:17px;height:17px}
 /* ---------- spotlight: now playing + next up ---------- */
 .spotlight{display:grid;gap:14px;margin:20px 0 0}
 .spotlight-wrap{padding-bottom:20px;border-bottom:1px solid var(--line)}
@@ -84,15 +92,15 @@ h1{font-size:clamp(26px,5.4vw,40px);font-weight:900;letter-spacing:-.5px;line-he
 .live-tag i{width:8px;height:8px;border-radius:50%;background:#fff;animation:pulse 1.6s ease-in-out infinite}
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
 .next>div{flex:1;min-width:0}
-/* text column stretches the card's content height: kicker flush with the
-   poster's top edge, countdown/tag pushed to its bottom edge, so the
-   space above and below inside the card is the same padding both sides
-   (centered text floated with a bigger gap on top). The date's bottom
-   margin is the minimum gap above the countdown/tag. */
-.next>div:last-child{align-self:stretch;display:flex;flex-direction:column}
-.next .count,.next .live-tag{margin-top:auto}
+/* text column stretches the card's content height and the whole block
+   (kicker, title, meta, countdown/tag) is centered in it as one group,
+   so the space above the kicker equals the space below the countdown/
+   tag. The kicker's tight line-height and -2px top margin trim the
+   font's built-in leading above the glyphs, which otherwise made the
+   top gap look larger than the bottom one even when the boxes matched. */
+.next>div:last-child{align-self:stretch;display:flex;flex-direction:column;justify-content:center}
 
-.next-k{color:var(--yellow);font-weight:800;font-size:13px;letter-spacing:.4px;text-shadow:0 1px 8px rgba(0,0,0,.7)}
+.next-k{color:var(--yellow);font-weight:800;font-size:13px;line-height:1.2;margin-top:-2px;letter-spacing:.4px;text-shadow:0 1px 8px rgba(0,0,0,.7)}
 .next h2{font-size:clamp(19px,4.5vw,25px);font-weight:800;line-height:1.25;margin:2px 0;text-shadow:0 1px 10px rgba(0,0,0,.65)}
 .next-date{color:#d6d3c9;font-size:14px;margin-bottom:12px;text-shadow:0 1px 8px rgba(0,0,0,.7)}
 .count{display:flex;gap:8px;direction:ltr;justify-content:flex-end}
@@ -222,10 +230,35 @@ main{padding-bottom:30px}
    nodes scrolling under it). The head carries its own line segment in
    the gutter so the line stays continuous across the sticky head. */
 .saga-head{position:sticky;top:var(--nav-h);z-index:43;padding:26px 0 12px;padding-inline-start:52px}
-.saga-head::before{content:"";position:absolute;top:0;bottom:0;inset-inline-start:19px;width:2px;background:var(--hue);opacity:.55;pointer-events:none}
-/* the head's cover background is full-bleed too: at column width it sat
-   on the halo as a black rectangle with visible side edges */
-.saga-head::after{content:"";position:absolute;top:0;bottom:0;left:50%;width:100vw;transform:translateX(-50%);z-index:-1;background:linear-gradient(180deg,var(--bg) 78%,transparent);pointer-events:none}
+/* the head's rail segment clones the saga rail gradient, shifted by
+   --halo-y (how far the saga top has scrolled above the head, set in
+   JS), so the line's color at the head is the rail's color at that
+   exact scroll point and eases to the neutral rail with it instead
+   of staying full saga color over a faded line. */
+.saga-head::before{content:"";position:absolute;top:0;bottom:0;inset-inline-start:19px;width:2px;opacity:.6;pointer-events:none;
+  background:linear-gradient(180deg,var(--hue) 0,var(--hue) 190px,color-mix(in srgb,var(--hue) 48%,transparent) 430px,rgba(255,255,255,.08) 660px);
+  background-size:100% 1600px;background-position:0 calc(-1*var(--halo-y,0px));background-repeat:no-repeat}
+/* the head's cover is full-bleed and opaque (cards scroll under the
+   sticky head), but its color is not fixed: it reproduces the page
+   background at the head's current scroll point — plain --bg plus a
+   clone of the saga halo (same gradients, same mask, same 560px box)
+   shifted up by --halo-y, so as the halo fades with scroll the cover
+   fades at the same rate and melts into the background around it with
+   no tinted rectangle left behind. The cover's own mask fades it in
+   above the title and out below the subtitle; once the head sticks
+   (.stuck, set in JS) the top fade is dropped so no card shows
+   through the strip between the nav and the title. The nav / chips /
+   mini bars above need no clone: their translucent blurred backdrop
+   already takes on the background color at their scroll point. */
+.saga-cover{position:absolute;top:0;bottom:0;left:50%;width:100vw;transform:translateX(-50%);z-index:-1;pointer-events:none;overflow:hidden;background:var(--bg);
+  -webkit-mask-image:linear-gradient(180deg,transparent,#000 44px,#000 80%,transparent);
+          mask-image:linear-gradient(180deg,transparent,#000 44px,#000 80%,transparent)}
+.saga-head.stuck .saga-cover{-webkit-mask-image:linear-gradient(180deg,#000 80%,transparent);mask-image:linear-gradient(180deg,#000 80%,transparent)}
+.saga-cover::before{content:"";position:absolute;left:0;right:0;top:calc(-1*var(--halo-y,0px));height:560px;
+  background:radial-gradient(720px 430px at calc(50% + min(26vw,340px)) -130px,color-mix(in srgb,var(--hue) 17%,transparent),transparent 72%),
+             linear-gradient(180deg,color-mix(in srgb,var(--hue) 9%,transparent),transparent 78%);
+  -webkit-mask-image:linear-gradient(180deg,transparent,#000 72px,#000 62%,transparent);
+          mask-image:linear-gradient(180deg,transparent,#000 72px,#000 62%,transparent)}
 .saga-head .k{color:var(--hue);font-weight:800;font-size:13px;letter-spacing:.6px}
 .saga-head h2{font-size:clamp(30px,7vw,46px);font-weight:900;line-height:1.12;letter-spacing:-.5px}
 .saga-head .range{color:var(--muted);font-size:15px;margin-top:2px}
@@ -304,17 +337,6 @@ footer a.mail{color:var(--yellow);text-decoration:none;font-weight:600}
   .chips-bar{top:var(--top-h);background:rgba(10,10,12,.94);transition:top .28s ease}
   body.mini-on .chips-bar{top:calc(var(--mini-h) + var(--top-h))}
   body.nav-hidden .chips-bar{top:0}
-  /* mini header: slides in with the search row, above it; the search row
-     and chips row shift down by its height so nothing overlaps.
-     direction:ltr pins logo left / social right; the social group keeps
-     RTL inside so its order matches the header and footer rows. Hidden
-     state is visibility:hidden so its links leave the tab order. */
-  .mini-head{display:flex;position:fixed;top:0;left:0;right:0;z-index:55;height:var(--mini-h);align-items:center;justify-content:space-between;padding-inline:16px;direction:ltr;background:rgba(10,10,12,.94);backdrop-filter:blur(14px);border-bottom:1px solid var(--line);transform:translateY(-100%);visibility:hidden;transition:transform .28s ease,visibility 0s linear .28s}
-  body.mini-on .mini-head{transform:none;visibility:visible;transition:transform .28s ease}
-  .mini-logo{width:38px;height:38px;border-radius:50%;flex:none;border:2px solid var(--yellow);object-fit:cover;background:var(--yellow)}
-  .mini-social{margin-top:0;gap:6px;direction:rtl}
-  .mini-social a{width:38px;height:38px;border-radius:11px}
-  .mini-social svg{width:17px;height:17px}
   .chips-bar .wrap{padding-bottom:8px}
   .chips{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin-inline:-16px;padding-inline:16px;scroll-padding-inline:16px}
   .chips::-webkit-scrollbar{display:none}
@@ -322,6 +344,12 @@ footer a.mail{color:var(--yellow);text-decoration:none;font-weight:600}
   .saga-head{position:relative;top:auto;padding:22px 0 10px;padding-inline-start:52px}
 }
 @media(min-width:720px){
+  /* desktop mini header: once past the intro it stays, and the sticky
+     search + chips rows slide down below it */
+  nav{transition:top .28s ease}
+  body.mini-on nav{top:var(--mini-h)}
+  .chips-bar{transition:top .28s ease}
+  body.mini-on .chips-bar{top:calc(var(--mini-h) + var(--top-h))}
   .drawer{inset-inline-start:auto;inset-inline-end:0;top:0;bottom:0;width:min(400px,92vw);max-height:none;border-top:0;border-inline-start:1px solid var(--line);border-radius:0;box-shadow:18px 0 50px rgba(0,0,0,.5);transform:translateX(-105%)}
   .drawer.open{transform:none}
   .drawer-handle{display:none}
@@ -333,6 +361,11 @@ footer a.mail{color:var(--yellow);text-decoration:none;font-weight:600}
   .saga-head::before{inset-inline-start:25px}
   .phase-head{padding-inline-start:66px}
   .spotlight{grid-template-columns:1fr 1fr}
+  /* side by side, the "now" block is shorter than the countdown block
+     by roughly the countdown-vs-tag height difference; this extra gap
+     above the tag makes both blocks the same height, so the centered
+     blocks also line up with each other (kickers, titles and bottoms) */
+  .next.now .live-tag{margin-top:28px}
   .next>.spot-poster{width:100px}
   .logo{width:86px;height:86px}
 }
@@ -340,10 +373,10 @@ footer a.mail{color:var(--yellow);text-decoration:none;font-weight:600}
   /* spotlight row breaks out wider than the 880px page column, up to
      1280px on wide screens (the wrap's own padding keeps it off the
      viewport edges below that, so it never overflows) */
-  .spotlight-wrap{max-width:1280px;padding-bottom:36px}
+  .spotlight-wrap{max-width:1280px;padding-bottom:40px}
   /* desktop header breathes: more air above the title, between title,
      tagline and social row, and around the spotlight cards */
-  .head-in{padding:48px 0 34px}
+  .head-in{padding:48px 0 20px}
   .tagline{margin-top:10px}
   .social{margin-top:20px}
   .spotlight{margin-top:38px}
@@ -1086,7 +1119,7 @@ function buildTimeline(){
   if(orderMode === "chrono"){
     var sorted = DATA.slice().sort(function(a,b){ return a.chrono - b.chrono; });
     html += '<section class="saga" data-saga="multi" id="saga-chrono">';
-    html += '<div class="saga-head"><p class="k">סדר כרונולוגי</p><h2>לפי זמן האירועים</h2>'
+    html += '<div class="saga-head"><span class="saga-cover" aria-hidden="true"></span><p class="k">סדר כרונולוגי</p><h2>לפי זמן האירועים</h2>'
       + '<p class="range">היקום הקולנועי לפי זמן הסיפור — מהעיניים של ווקאנדה ומלחמת העולם השנייה ועד דומסדיי והלאה. '
       + 'סדרות ABC והמגנים משובצות במקומן בסיפור (כשמפעילים את הקטגוריות שלהן בפילטרים); אנימציה מיקומים נפרדים וכותרות מהקטגוריות האחרות מופיעות בסוף, לפי סדר יציאה.</p></div>';
     var inTail = false;
@@ -1107,7 +1140,7 @@ function buildTimeline(){
   } else {
     SAGAS.forEach(function(saga){
       html += '<section class="saga" data-saga="'+saga.id+'" id="saga-'+saga.id+'">';
-      html += '<div class="saga-head">'+(saga.k?'<p class="k">'+saga.k+'</p>':"")+'<h2>'+saga.name+'</h2><p class="range">'+saga.range+'</p></div>';
+      html += '<div class="saga-head"><span class="saga-cover" aria-hidden="true"></span>'+(saga.k?'<p class="k">'+saga.k+'</p>':"")+'<h2>'+saga.name+'</h2><p class="range">'+saga.range+'</p></div>';
       saga.secs.forEach(function(secId){
         var items = DATA.filter(function(d){return d.sec===secId;});
         html += '<div class="phase" id="'+secId+'" data-sec="'+secId+'">';
@@ -1162,8 +1195,7 @@ function isMobile(){ return window.matchMedia("(max-width:719px)").matches; }
 function navH(){
   var chipsH = document.getElementById("chipsBar").offsetHeight;
   var topH = document.getElementById("nav").offsetHeight;
-  if(!isMobile()) return topH + chipsH;
-  if(document.body.classList.contains("nav-hidden")) return chipsH;
+  if(isMobile() && document.body.classList.contains("nav-hidden")) return chipsH;
   var miniH = document.body.classList.contains("mini-on") ? document.getElementById("miniHead").offsetHeight : 0;
   return miniH + topH + chipsH;
 }
@@ -1178,6 +1210,9 @@ var navEl = document.getElementById("nav");
 var navNaturalTop = 0;
 var scrollAnchor = window.scrollY;
 function captureNavTop(){
+  /* with the mini header on, the sticky nav sits below it, so its rect
+     top is the mini height, not its natural place in the page */
+  if(document.body.classList.contains("mini-on")) return;
   var top = navEl.getBoundingClientRect().top;
   if(top > 1) navNaturalTop = top + window.scrollY;
 }
@@ -1199,21 +1234,23 @@ function updateNavVisibility(){
   if(diff > 6 && y > navNaturalTop + 40){ setNavHidden(true); scrollAnchor = y; }
   else if(diff < -6){ setNavHidden(false); scrollAnchor = y; }
 }
-/* mini header rides the search row's state: on only while the search row
-   is back (scroll up) and the main header is well past, so the two never
-   show together. navNaturalTop stays 0 when the page loads already
-   scrolled (restore), where header+spotlight height stands in. */
+/* mini header: on once the intro (main header + spotlight) is well
+   past, so it never duplicates the main header. On mobile it rides the
+   search row's state (in on scroll up, out on scroll down); on desktop
+   it simply stays while past the intro, whichever way you scroll.
+   navNaturalTop stays 0 when the page loads already scrolled (restore),
+   where header+spotlight height stands in. */
 function syncMini(){
   var y = window.scrollY;
   var past = navNaturalTop ? y > navNaturalTop + 40 : y > 400;
-  var on = isMobile() && past && !document.body.classList.contains("nav-hidden");
+  var on = past && (!isMobile() || !document.body.classList.contains("nav-hidden"));
   if(document.body.classList.contains("mini-on") !== on){
     document.body.classList.toggle("mini-on", on);
     syncNavH();
   }
 }
 captureNavTop();
-window.addEventListener("resize", function(){ syncNavH(); captureNavTop(); updateNavVisibility(); syncMini(); updateChipsFade(); });
+window.addEventListener("resize", function(){ syncNavH(); captureNavTop(); updateNavVisibility(); syncMini(); syncSagaHeads(); updateChipsFade(); });
 window.addEventListener("load", function(){ syncNavH(); captureNavTop(); syncMini(); updateChipsFade(); });
 
 chipsEl.addEventListener("click", function(e){
@@ -1237,12 +1274,37 @@ chipsEl.addEventListener("click", function(e){
   window.scrollTo({top:targetTop - offset, behavior:"smooth"});
 });
 
+/* saga heads: mark the one currently stuck under the nav so its cover
+   goes fully opaque at the top (see .saga-head.stuck .saga-cover);
+   unstuck heads keep the fade-in above the title. Also feed each head
+   --halo-y: how far its saga's top has scrolled above the head's top,
+   which shifts the cover's halo clone (and the rail segment) so the
+   sticky head always shows the background color at its scroll point
+   and fades with the halo instead of keeping a fixed tint. Clamped
+   past the halo's 560px so deep in a saga the value stops changing
+   and the cover is plain background. Desktop only for .stuck — on
+   mobile the head is not sticky and --halo-y stays 0. */
+function syncSagaHeads(){
+  var stuckTop = navH() + 1;
+  document.querySelectorAll(".saga-head").forEach(function(head){
+    var r = head.getBoundingClientRect();
+    head.classList.toggle("stuck", !isMobile() && r.top <= stuckTop && r.bottom > stuckTop);
+    var sagaTop = head.parentElement.getBoundingClientRect().top;
+    var haloY = Math.max(0, Math.min(760, Math.round(r.top - sagaTop)));
+    if(head._haloY !== haloY){
+      head._haloY = haloY;
+      head.style.setProperty("--halo-y", haloY + "px");
+    }
+  });
+}
+
 /* scrollspy + progress */
 var chipBtns = Array.prototype.slice.call(chipsEl.querySelectorAll(".chip"));
 var prevCurrent = null;
 function onScroll(){
   updateNavVisibility();
   syncMini();
+  syncSagaHeads();
   var doc = document.documentElement;
   var max = doc.scrollHeight - innerHeight;
   document.getElementById("prog").style.width = (max>0 ? Math.min(100, scrollY/max*100) : 0) + "%";
