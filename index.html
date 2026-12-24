@@ -31,7 +31,7 @@ gtag('config', 'G-NXMMEWMMDT');
   --yellow:#ffe854; --yellow-dim:rgba(255,232,84,.14);
   --line:rgba(255,255,255,.09);
   --infinity:#ffb02e; --multi:#a78bfa; --mutants:#3ddc97; --bonus:#7cc4ff;
-  --nav-h:118px; --top-h:68px;
+  --nav-h:134px; --top-h:56px;
   color-scheme:dark;
 }
 *{box-sizing:border-box;margin:0;padding:0}
@@ -46,8 +46,7 @@ header{position:relative;overflow:hidden;background:radial-gradient(720px 340px 
 .head-in{display:flex;align-items:center;gap:16px;padding:22px 0 18px}
 .logo{width:72px;height:72px;border-radius:50%;flex:none;border:3px solid var(--yellow);object-fit:cover;background:var(--yellow)}
 .head-txt{flex:1;min-width:0}
-h1{font-size:clamp(26px,5.4vw,40px);font-weight:900;letter-spacing:-.5px;line-height:1.15}
-h1 .y{color:var(--yellow)}
+h1{font-size:clamp(26px,5.4vw,40px);font-weight:900;letter-spacing:-.5px;line-height:1.15;color:var(--ink)}
 .tagline{color:var(--muted);font-size:15px;margin-top:4px}
 .social{display:flex;gap:8px;margin-top:12px}
 .social a{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--panel2);border:1px solid var(--line);color:var(--ink);transition:.15s}
@@ -76,33 +75,89 @@ h1 .y{color:var(--yellow)}
 
 /* ---------- sticky nav ---------- */
 nav{position:sticky;top:0;z-index:50;background:rgba(10,10,12,.88);backdrop-filter:blur(14px)}
-.nav-in{padding-block:12px 10px}
+/* the gap between the search row and the phase row below it is the
+   chips-bar's 8px top padding — same 8px as the gaps inside both rows */
+.nav-in{padding-block:12px 0}
 .chips-bar{position:sticky;top:var(--top-h);z-index:49;background:rgba(10,10,12,.88);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
-.chips-bar .wrap{padding-bottom:10px}
-.search-row{display:block}
-.search-box{min-width:200px;position:relative;display:flex;align-items:center;margin-bottom:8px}
+.chips-bar .wrap{padding-top:8px;padding-bottom:10px}
+.search-row{display:flex;gap:10px;align-items:stretch}
+.search-box{flex:1;min-width:0;position:relative;display:flex;align-items:center}
 .search-box svg{position:absolute;inset-inline-start:13px;width:18px;height:18px;stroke:var(--faint);fill:none;stroke-width:2.2;stroke-linecap:round;pointer-events:none}
 #search{width:100%;height:44px;background:var(--panel);border:1px solid var(--line);border-radius:13px;color:var(--ink);font-family:inherit;font-size:15.5px;padding-inline:42px 38px;outline:none}
 #search:focus{border-color:var(--yellow)}
 #search::placeholder{color:var(--faint)}
 #search::-webkit-search-cancel-button{-webkit-appearance:none;display:none}
 #clearSearch{position:absolute;inset-inline-end:5px;width:34px;height:34px;border:0;background:none;color:var(--muted);font-size:20px;border-radius:9px}
-.filters{display:flex;gap:8px;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;min-width:0;max-width:100%}
-.filters::-webkit-scrollbar{display:none}
-.fgroup{display:flex;align-items:center;gap:4px;flex-wrap:nowrap;flex:none;background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:4px}
-.flabel{font-size:12px;font-weight:700;color:var(--faint);padding-inline:7px 3px;white-space:nowrap;flex:none}
-.filters button{height:36px;padding:0 12px;border-radius:9px;border:1.5px solid transparent;background:transparent;color:var(--muted);font-size:14.5px;font-weight:600;transition:.15s;white-space:nowrap;flex:none}
-.filters button:hover{color:var(--ink)}
+.filters-btn{position:relative;flex:none;height:44px;padding:0 16px;display:inline-flex;align-items:center;gap:8px;background:var(--panel);border:1.5px solid var(--line);border-radius:13px;color:var(--ink);font-size:15px;font-weight:700;transition:.15s}
+.filters-btn svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;flex:none}
+.filters-btn:hover{border-color:rgba(255,255,255,.28)}
+/* non-default filter state: same contour + light tint as an active chip */
+.filters-btn.has-active{background:color-mix(in srgb,var(--yellow) 18%,transparent);color:var(--yellow);border-color:var(--yellow)}
+.filters-badge{position:absolute;top:-8px;inset-inline-end:-8px;min-width:21px;height:21px;padding:0 5px;border-radius:99px;background:var(--yellow);color:#111;border:2px solid var(--bg);font-size:12px;font-weight:900;line-height:17px;text-align:center}
+.filters-badge[hidden]{display:none}
+.filters-btn:focus-visible,.filters button:focus-visible,.drawer-close:focus-visible,.drawer-reset:focus-visible,.drawer-done:focus-visible{outline:2px solid var(--yellow);outline-offset:2px}
+
+/* ---------- filters drawer: bottom sheet on mobile, side panel on desktop ---------- */
+body.drawer-open{overflow:hidden}
+.drawer-overlay{position:fixed;inset:0;z-index:200;background:rgba(4,4,6,.66);backdrop-filter:blur(3px);opacity:0;visibility:hidden;transition:opacity .28s ease,visibility 0s linear .28s}
+.drawer-overlay.open{opacity:1;visibility:visible;transition:opacity .28s ease}
+.drawer{position:fixed;z-index:201;inset-inline:0;bottom:0;max-height:min(88dvh,720px);display:flex;flex-direction:column;background:var(--bg2);border-top:1px solid var(--line);border-radius:24px 24px 0 0;box-shadow:0 -18px 50px rgba(0,0,0,.55);transform:translateY(105%);visibility:hidden;transition:transform .32s cubic-bezier(.32,.72,.24,1),visibility 0s linear .32s}
+.drawer.open{transform:none;visibility:visible;transition:transform .32s cubic-bezier(.32,.72,.24,1),visibility 0s}
+.drawer-handle{width:44px;height:5px;border-radius:99px;background:rgba(255,255,255,.22);margin:10px auto 2px;flex:none}
+.drawer-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 20px 6px;flex:none}
+.drawer-head h2{font-size:22px;font-weight:900}
+.drawer-close{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:22px;line-height:1;display:grid;place-items:center;flex:none}
+.drawer-close:hover{border-color:rgba(255,255,255,.28)}
+.drawer-body{flex:1;overflow-y:auto;padding:12px 20px 22px;-webkit-overflow-scrolling:touch}
+/* each group stands on its own: title above, options below. The multi-select
+   groups (type, universe) are standalone chips; order is single-select, so
+   it is a segmented control — both options inside one shell (.segmented) */
+.filters{display:flex;flex-direction:column;gap:26px}
+.flabel{display:block;font-size:15px;font-weight:800;color:var(--ink);margin-bottom:10px}
+.foptions{display:flex;flex-wrap:wrap;gap:8px}
+.filters button{min-height:44px;padding:0 18px;border-radius:99px;border:1.5px solid var(--line);background:var(--panel);color:var(--muted);font-size:15px;font-weight:600;transition:.15s;white-space:nowrap}
+.filters button:hover{color:var(--ink);border-color:rgba(255,255,255,.28)}
 /* active filter: strong-color contour on a light tint of the same color */
 .filters button.on{background:color-mix(in srgb,var(--yellow) 18%,transparent);color:var(--yellow);border-color:var(--yellow);font-weight:800}
-/* phase nav: same segmented-chip language as the type/universe filters,
-   but grouped by saga and single-select — the active phase gets a contour
-   in its saga color on a light tint of that color */
-.chips{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.phase-group{display:flex;align-items:center;gap:4px;flex-wrap:nowrap;flex:none;background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:4px}
-.chip-label{font-size:12px;font-weight:800;color:var(--hue);padding-inline:7px 3px;white-space:nowrap;flex:none}
-.chip{height:36px;padding:0 12px;border-radius:9px;border:1.5px solid transparent;background:transparent;color:var(--muted);font-size:14.5px;font-weight:600;transition:.15s;white-space:nowrap;flex:none}
-.chip:hover{color:var(--ink);background:color-mix(in srgb,var(--hue) 14%,transparent)}
+/* segmented control (order): one shell, equal halves, the selected half
+   keeps the same contour + light tint as an active chip */
+.foptions.segmented{flex-wrap:nowrap;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:4px}
+.segmented button{flex:1;min-width:0;padding:0 10px;border-radius:10px;border-color:transparent;background:transparent}
+.segmented button:hover{color:var(--ink);border-color:transparent;background:color-mix(in srgb,var(--yellow) 10%,transparent)}
+.segmented button.on{background:color-mix(in srgb,var(--yellow) 18%,transparent);color:var(--yellow);border-color:var(--yellow)}
+.drawer-foot{display:flex;gap:10px;padding:14px 20px calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));border-top:1px solid var(--line);background:var(--bg2);flex:none}
+.drawer-done{flex:1;height:48px;border-radius:13px;border:1.5px solid var(--yellow);background:var(--yellow);color:#111;font-size:15.5px;font-weight:800;transition:.15s}
+.drawer-done:hover{background:#fff06b}
+.drawer-reset{height:48px;padding:0 18px;border-radius:13px;border:1.5px solid var(--line);background:transparent;color:var(--ink);font-size:15px;font-weight:700;transition:.15s}
+.drawer-reset:hover:not(:disabled){border-color:rgba(255,255,255,.28)}
+.drawer-reset:disabled{color:var(--faint);opacity:.55;cursor:default}
+/* phase nav: standalone chips (no saga envelope / button group) in one
+   scrolling row. Each saga's name sits above its run of phase chips, in
+   the saga color, aligned to the inline-start (right in RTL) edge of the
+   run's first chip; the invisible .phase-saga column is what keeps the
+   name glued to that edge while the row scrolls, and a wider gap between
+   sagas than between chips marks where one run ends and the next begins.
+   Single-select: the active phase gets a contour in its saga color on a
+   light tint of that color, like an active filter chip. */
+/* edge fade: when the phase row scrolls sideways, the side that still has
+   hidden content fades out (mask, so it melts into the bar's blurred
+   backdrop and never blocks taps); JS toggles .fade-start/.fade-end
+   (inline-start is the right edge in RTL) and the fade clears at the end */
+@property --fade-start{syntax:"<length>";inherits:false;initial-value:0px}
+@property --fade-end{syntax:"<length>";inherits:false;initial-value:0px}
+.chips{display:flex;gap:20px;flex-wrap:nowrap;align-items:flex-start;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;--fade-start:0px;--fade-end:0px;
+  -webkit-mask-image:linear-gradient(to left,transparent 0,#000 var(--fade-start),#000 calc(100% - var(--fade-end)),transparent 100%);
+  mask-image:linear-gradient(to left,transparent 0,#000 var(--fade-start),#000 calc(100% - var(--fade-end)),transparent 100%);
+  transition:--fade-start .25s ease,--fade-end .25s ease}
+.chips::-webkit-scrollbar{display:none}
+.chips.fade-start{--fade-start:36px}
+.chips.fade-end{--fade-end:36px}
+.phase-saga{display:flex;flex-direction:column;align-items:flex-start;flex:none}
+.chip-label{font-size:12px;font-weight:800;line-height:1.35;color:var(--hue);white-space:nowrap;margin-bottom:4px;padding-inline-start:2px}
+.phase-chips{display:flex;gap:8px;flex-wrap:nowrap}
+.chip{height:36px;padding:0 14px;border-radius:99px;border:1.5px solid var(--line);background:var(--panel);color:var(--muted);font-size:14.5px;font-weight:600;transition:.15s;white-space:nowrap;flex:none}
+.chip:hover{color:var(--ink);border-color:color-mix(in srgb,var(--hue) 55%,transparent);background:color-mix(in srgb,var(--hue) 10%,transparent)}
+.chip:focus-visible{outline:2px solid var(--hue);outline-offset:2px}
 .chip.on{background:color-mix(in srgb,var(--hue) 18%,transparent);color:var(--hue);border-color:var(--hue);font-weight:800}
 .progress{height:3px;background:rgba(255,255,255,.07)}
 .progress i{display:block;height:100%;width:0;background:var(--yellow);transition:width .1s linear}
@@ -191,20 +246,24 @@ footer a.mail{color:var(--yellow);text-decoration:none;font-weight:600}
 .legal-body ul{margin-top:8px;padding-inline-start:20px;display:flex;flex-direction:column;gap:6px}
 
 @media(max-width:719px){
-  /* mobile: chips row always sticks; search+filters hide on scroll down, return on scroll up */
+  /* mobile: chips row always sticks; search + filters button hide on scroll down, return on scroll up */
   nav{position:sticky;top:0;background:rgba(10,10,12,.94);transition:transform .28s ease;will-change:transform}
   body.nav-hidden nav{transform:translateY(-100%)}
-  .nav-in{padding-block:10px}
+  :root{--top-h:54px}
+  .nav-in{padding-block:10px 0}
   .chips-bar{top:var(--top-h);background:rgba(10,10,12,.94);transition:top .28s ease}
   body.nav-hidden .chips-bar{top:0}
   .chips-bar .wrap{padding-bottom:8px}
-  .chips{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin-inline:-16px;padding-inline:16px;padding-top:6px;scroll-padding-inline:16px}
+  .chips{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin-inline:-16px;padding-inline:16px;scroll-padding-inline:16px}
   .chips::-webkit-scrollbar{display:none}
-  /* filters row: same edge margins + scroll bleed as the phase chips row */
-  .filters{margin-inline:-16px;padding-inline:16px;scroll-padding-inline:16px}
+  .filters-btn{padding:0 13px}
   .saga-head{position:relative;top:auto;padding:22px 0 10px;padding-inline-start:52px}
 }
 @media(min-width:720px){
+  .drawer{inset-inline-start:auto;inset-inline-end:0;top:0;bottom:0;width:min(400px,92vw);max-height:none;border-top:0;border-inline-start:1px solid var(--line);border-radius:0;box-shadow:18px 0 50px rgba(0,0,0,.5);transform:translateX(-105%)}
+  .drawer.open{transform:none}
+  .drawer-handle{display:none}
+  .drawer-head{padding-top:22px}
   .poster{width:132px}
   .node{width:52px}
   .saga::before{inset-inline-start:25px}
@@ -347,8 +406,8 @@ footer a.mail{color:var(--yellow);text-decoration:none;font-weight:600}
     <div class="head-in">
       <img class="logo" data-logo alt="לוגו שני אלה"><script>document.currentScript.previousElementSibling.src=LOGO_SRC;</script>
       <div class="head-txt">
-        <h1>סדר <span class="y">הצפייה</span> ביקום הקולנועי של מארוול</h1>
-        <p class="tagline">שי ואסף הם שני אלה שמדברים על מארוול, קולנוע וטלויזיה.</p>
+        <h1>סדר הצפייה ביקום הקולנועי של מארוול</h1>
+        <p class="tagline">כל הסרטים והסדרות, לפי הסדר, מאת שי ואסף, שני אלה שמדברים על מארוול, קולנוע וטלויזיה.</p>
         <div class="social" id="social"></div>
       </div>
     </div>
@@ -391,27 +450,56 @@ footer a.mail{color:var(--yellow);text-decoration:none;font-weight:600}
         <input id="search" type="search" placeholder="חפשו סרט או סדרה בעברית או באנגלית" aria-label="חיפוש לפי שם סרט או סדרה, בעברית או באנגלית" autocomplete="off">
         <button id="clearSearch" type="button" aria-label="ניקוי החיפוש" hidden>×</button>
       </div>
-      <div class="filters" id="filters">
-        <div class="fgroup" role="group" aria-label="סדר צפייה">
-          <span class="flabel" aria-hidden="true">סדר</span>
+      <button class="filters-btn" id="filtersBtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="filtersDrawer" aria-label="פילטרים">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h8.8M17.2 7H20M4 17h2.8M11.2 17H20"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg>
+        פילטרים
+        <span class="filters-badge" id="filtersBadge" aria-hidden="true" hidden>0</span>
+      </button>
+    </div>
+  </div>
+</nav>
+<div class="drawer-overlay" id="drawerOverlay"></div>
+<aside class="drawer" id="filtersDrawer" role="dialog" aria-modal="true" aria-labelledby="filtersTitle" aria-hidden="true">
+  <div class="drawer-handle" aria-hidden="true"></div>
+  <div class="drawer-head">
+    <h2 id="filtersTitle">פילטרים</h2>
+    <button class="drawer-close" id="drawerClose" type="button" aria-label="סגירת הפילטרים">×</button>
+  </div>
+  <div class="drawer-body">
+    <div class="filters" id="filters">
+      <div class="fgroup" role="group" aria-labelledby="fg-order">
+        <h3 class="flabel" id="fg-order">סדר</h3>
+        <div class="foptions segmented">
           <button type="button" data-order="release" class="on" aria-pressed="true">לפי יציאה</button>
           <button type="button" data-order="chrono" aria-pressed="false">כרונולוגי</button>
         </div>
-        <div class="fgroup" role="group" aria-label="סינון לפי סוג תוכן">
-          <span class="flabel" aria-hidden="true">סוג</span>
+      </div>
+      <div class="fgroup" role="group" aria-labelledby="fg-type">
+        <h3 class="flabel" id="fg-type">סוג</h3>
+        <div class="foptions">
           <button type="button" data-dim="type" data-f="film" class="on" aria-pressed="true">סרטים</button>
           <button type="button" data-dim="type" data-f="series" class="on" aria-pressed="true">סדרות</button>
           <button type="button" data-dim="type" data-f="special" class="on" aria-pressed="true">מיוחדים</button>
         </div>
-        <div class="fgroup" role="group" aria-label="סינון לפי יקום">
-          <span class="flabel" aria-hidden="true">יקום</span>
+      </div>
+      <div class="fgroup" role="group" aria-labelledby="fg-universe">
+        <h3 class="flabel" id="fg-universe">יקום</h3>
+        <div class="foptions">
           <button type="button" data-dim="universe" data-f="mcu" class="on" aria-pressed="true">היקום הקולנועי</button>
-          <button type="button" data-dim="universe" data-f="bonus" aria-pressed="false">בונוס</button>
+          <button type="button" data-dim="universe" data-f="goldies" aria-pressed="false">מארוול גולדיז</button>
+          <button type="button" data-dim="universe" data-f="fox" aria-pressed="false">פוקס המאה ה־20</button>
+          <button type="button" data-dim="universe" data-f="abc" aria-pressed="false">גיבורי מארוול (ABC)</button>
+          <button type="button" data-dim="universe" data-f="defenders" aria-pressed="false">המגנים (נטפליקס)</button>
+          <button type="button" data-dim="universe" data-f="sony" aria-pressed="false">סוני (יקום ספיידרמן)</button>
         </div>
       </div>
     </div>
   </div>
-</nav>
+  <div class="drawer-foot">
+    <button class="drawer-done" id="drawerDone" type="button">הצגת התוצאות</button>
+    <button class="drawer-reset" id="filtersReset" type="button" disabled>איפוס</button>
+  </div>
+</aside>
 <div class="chips-bar" id="chipsBar">
   <div class="wrap"><div class="chips" id="chips"></div></div>
   <div class="progress"><i id="prog"></i></div>
@@ -824,7 +912,7 @@ var SEC = {
   "phase-4":{label:"שלב 4",chip:"שלב 4"},"phase-5":{label:"שלב 5",chip:"שלב 5"},"phase-6":{label:"שלב 6",chip:"שלב 6"},
   "phase-7":{label:"שלב 7",chip:"שלב 7"},
   "cat-goldies":{label:"מארוול גולדיז",chip:"גולדיז"},"cat-fox":{label:"פוקס המאה ה-20",chip:"פוקס"},
-  "cat-sony":{label:"סוני — יקום ספיידרמן",chip:"סוני"},"cat-abc":{label:"גיבורי מארוול (ABC / Hulu)",chip:"ABC"},"cat-defenders":{label:"המגנים (נטפליקס)",chip:"המגנים"}
+  "cat-sony":{label:"סוני (יקום ספיידרמן)",chip:"סוני"},"cat-abc":{label:"גיבורי מארוול (ABC / Hulu)",chip:"ABC"},"cat-defenders":{label:"המגנים (נטפליקס)",chip:"המגנים"}
 };
 var TYPE = {film:"סרט", series:"סדרה", special:"מיוחד"};
 var HUE = {infinity:"#ffb02e", multi:"#a78bfa", mutants:"#3ddc97", bonus:"#7cc4ff"};
@@ -855,6 +943,9 @@ DATA.forEach(function(d){
   var dt = parseDate(d.date);
   d.future = dt ? dt > now : false;
   d.bonus = d.sec.indexOf("cat-") === 0;
+  /* universe filter key: MCU phases share one, each bonus category
+     (cat-goldies, cat-fox, cat-sony, cat-abc, cat-defenders) is its own */
+  d.universe = d.bonus ? d.sec.slice(4) : "mcu";
 });
 
 /* poster skeletons: mark a poster loaded when its (lazy) image arrives,
@@ -881,7 +972,7 @@ initSkeletons(document);
 var main = document.getElementById("main");
 var orderMode = "release";
 function itemHTML(d, idx){
-  return '<article class="item'+(d.future?" future":"")+'" data-type="'+d.type+'" data-bonus="'+(d.bonus?1:0)+'" data-search="'+(d.he+" "+d.en+" "+TYPE[d.type]+" "+(d.kw||"")).toLowerCase().replace(/"/g,"")+'">'
+  return '<article class="item'+(d.future?" future":"")+'" data-type="'+d.type+'" data-universe="'+d.universe+'" data-search="'+(d.he+" "+d.en+" "+TYPE[d.type]+" "+(d.kw||"")).toLowerCase().replace(/"/g,"")+'">'
     + '<div class="node"><i>'+idx+'</i></div>'
     + '<div class="card"><div class="poster"><img src="'+POSTER_SRC[d.img]+'" alt="'+d.he.replace(/"/g,"")+'" loading="'+(idx<7?"eager":"lazy")+'" decoding="async"></div>'
     + '<div class="info"><h4>'+d.he+'</h4><p class="en">'+d.en+'</p>'
@@ -897,7 +988,7 @@ function buildTimeline(){
     html += '<section class="saga" data-saga="multi" id="saga-chrono">';
     html += '<div class="saga-head"><p class="k">סדר כרונולוגי</p><h2>לפי זמן האירועים</h2>'
       + '<p class="range">היקום הקולנועי לפי זמן הסיפור — מהעיניים של ווקאנדה ומלחמת העולם השנייה ועד דומסדיי והלאה. '
-      + 'סדרות ABC והמגנים משובצות במקומן בסיפור (כשמפעילים ״בונוס״); אנימציה מיקומים נפרדים וכותרות בונוס מיקומים אחרים מופיעות בסוף, לפי סדר יציאה.</p></div>';
+      + 'סדרות ABC והמגנים משובצות במקומן בסיפור (כשמפעילים את הקטגוריות שלהן בפילטרים); אנימציה מיקומים נפרדים וכותרות מהקטגוריות האחרות מופיעות בסוף, לפי סדר יציאה.</p></div>';
     var inTail = false;
     sorted.forEach(function(d){
       idx++;
@@ -939,14 +1030,33 @@ buildTimeline();
 var chipsEl = document.getElementById("chips");
 var chipHTML = "";
 SAGAS.forEach(function(saga){
-  chipHTML += '<div class="phase-group" data-saga="'+saga.id+'" role="group" aria-label="'+saga.name+'" style="--hue:'+HUE[saga.id]+'">'
-    + '<span class="chip-label" aria-hidden="true">'+saga.name+'</span>';
+  chipHTML += '<div class="phase-saga" data-saga="'+saga.id+'" role="group" aria-label="'+saga.name+'" style="--hue:'+HUE[saga.id]+'">'
+    + '<span class="chip-label" aria-hidden="true">'+saga.name+'</span>'
+    + '<div class="phase-chips">';
   saga.secs.forEach(function(secId){
     chipHTML += '<button type="button" class="chip" data-target="'+secId+'">'+SEC[secId].chip+'</button>';
   });
-  chipHTML += '</div>';
+  chipHTML += '</div></div>';
 });
 chipsEl.innerHTML = chipHTML;
+
+/* edge fade on the phase row: fade only the side that still hides content.
+   Measured from the first/last visible saga run's rect against the row's
+   box (16px inline padding at rest on mobile), so it is independent of
+   RTL scrollLeft conventions and stays off when everything fits. */
+function updateChipsFade(){
+  var groups = chipsEl.querySelectorAll(".phase-saga:not(.hidden)");
+  var fadeStart = false, fadeEnd = false;
+  if(groups.length && chipsEl.scrollWidth > chipsEl.clientWidth + 1){
+    var box = chipsEl.getBoundingClientRect();
+    fadeStart = groups[0].getBoundingClientRect().right > box.right - 15;
+    fadeEnd = groups[groups.length - 1].getBoundingClientRect().left < box.left + 15;
+  }
+  chipsEl.classList.toggle("fade-start", fadeStart);
+  chipsEl.classList.toggle("fade-end", fadeEnd);
+}
+chipsEl.addEventListener("scroll", updateChipsFade, {passive:true});
+if(document.fonts && document.fonts.ready) document.fonts.ready.then(updateChipsFade);
 
 function isMobile(){ return window.matchMedia("(max-width:719px)").matches; }
 function navH(){
@@ -961,7 +1071,7 @@ function syncNavH(){
 }
 syncNavH();
 
-/* mobile: hide search+filters on scroll down, show on scroll up (chips always stick) */
+/* mobile: hide search + filters button on scroll down, show on scroll up (chips always stick) */
 var navEl = document.getElementById("nav");
 var navNaturalTop = 0;
 var scrollAnchor = window.scrollY;
@@ -977,6 +1087,7 @@ function setNavHidden(hidden){
 }
 function updateNavVisibility(){
   var y = window.scrollY;
+  if(document.body.classList.contains("drawer-open")){ scrollAnchor = y; return; }
   if(!isMobile()){ setNavHidden(false); scrollAnchor = y; return; }
   if(y <= 2 || (navNaturalTop && y < navNaturalTop) ||
      document.activeElement === document.getElementById("search")){
@@ -987,8 +1098,8 @@ function updateNavVisibility(){
   else if(diff < -6){ setNavHidden(false); scrollAnchor = y; }
 }
 captureNavTop();
-window.addEventListener("resize", function(){ syncNavH(); captureNavTop(); updateNavVisibility(); });
-window.addEventListener("load", function(){ syncNavH(); captureNavTop(); });
+window.addEventListener("resize", function(){ syncNavH(); captureNavTop(); updateNavVisibility(); updateChipsFade(); });
+window.addEventListener("load", function(){ syncNavH(); captureNavTop(); updateChipsFade(); });
 
 chipsEl.addEventListener("click", function(e){
   var btn = e.target.closest(".chip"); if(!btn) return;
@@ -998,7 +1109,7 @@ chipsEl.addEventListener("click", function(e){
   if(isMobile()){
     var chipsH = document.getElementById("chipsBar").offsetHeight;
     var topH = document.getElementById("nav").offsetHeight;
-    /* scrolling down hides search+filters, scrolling up brings them back */
+    /* scrolling down hides search + filters button, scrolling up brings them back */
     var willHide = targetTop - chipsH > window.scrollY && targetTop - chipsH > navNaturalTop + 40;
     offset = (willHide ? chipsH : topH + chipsH) + 10;
   } else {
@@ -1039,22 +1150,64 @@ onScroll();
 /* search + filters */
 var searchEl = document.getElementById("search");
 var clearBtn = document.getElementById("clearSearch");
+/* the filters button shares the search row, so on phones the placeholder
+   shortens instead of clipping mid-word (the aria-label keeps the full hint) */
+var searchPlaceholderMq = window.matchMedia("(max-width:719px)");
+function syncSearchPlaceholder(){
+  searchEl.placeholder = searchPlaceholderMq.matches
+    ? "חפשו סרט או סדרה" : "חפשו סרט או סדרה בעברית או באנגלית";
+}
+if(searchPlaceholderMq.addEventListener) searchPlaceholderMq.addEventListener("change", syncSearchPlaceholder);
+syncSearchPlaceholder();
 var statusEl = document.getElementById("status");
 var noRes = document.getElementById("noResults");
+/* universe is multi-select with each bonus category listed on its own;
+   default is MCU only, every bonus category off */
+var BONUS_CATS = ["goldies","fox","abc","defenders","sony"];
+function defaultUniverse(){
+  return {mcu:true, goldies:false, fox:false, abc:false, defenders:false, sony:false};
+}
 var activeFilters = {
   type:{film:true, series:true, special:true},
-  universe:{mcu:true, bonus:false}
+  universe:defaultUniverse()
 };
 function filtersAtDefault(){
   return activeFilters.type.film && activeFilters.type.series && activeFilters.type.special &&
-    activeFilters.universe.mcu && !activeFilters.universe.bonus;
+    activeFilters.universe.mcu &&
+    BONUS_CATS.every(function(k){ return !activeFilters.universe[k]; });
 }
+/* how far the drawer is from its default state (release order, every type
+   on, MCU only): drives the badge on the filters button and the reset
+   button's enabled state. filtersAtDefault above stays filter-only, since
+   it decides whether the results status line shows. */
+function nonDefaultCount(){
+  var n = orderMode === "release" ? 0 : 1;
+  Object.keys(activeFilters.type).forEach(function(k){ if(!activeFilters.type[k]) n++; });
+  if(!activeFilters.universe.mcu) n++;
+  BONUS_CATS.forEach(function(k){ if(activeFilters.universe[k]) n++; });
+  return n;
+}
+var filtersBtn = document.getElementById("filtersBtn");
+var filtersBadge = document.getElementById("filtersBadge");
+var filtersResetBtn = document.getElementById("filtersReset");
+var drawerDoneBtn = document.getElementById("drawerDone");
 function syncFilterButtons(){
   document.querySelectorAll("#filters button[data-dim]").forEach(function(b){
     var on = !!activeFilters[b.dataset.dim][b.dataset.f];
     b.classList.toggle("on", on);
     b.setAttribute("aria-pressed", on ? "true" : "false");
   });
+  document.querySelectorAll("#filters button[data-order]").forEach(function(b){
+    var on = b.dataset.order === orderMode;
+    b.classList.toggle("on", on);
+    b.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+  var n = nonDefaultCount();
+  filtersBadge.hidden = n === 0;
+  filtersBadge.textContent = n;
+  filtersBtn.classList.toggle("has-active", n > 0);
+  filtersBtn.setAttribute("aria-label", n > 0 ? "פילטרים, " + n + " שינויים מהברירת מחדל" : "פילטרים");
+  filtersResetBtn.disabled = n === 0;
 }
 
 function apply(){
@@ -1064,7 +1217,7 @@ function apply(){
   document.querySelectorAll(".item").forEach(function(it){
     var okQ = !q || it.dataset.search.indexOf(q) !== -1;
     var okF = activeFilters.type[it.dataset.type] &&
-      activeFilters.universe[it.dataset.bonus==="1" ? "bonus" : "mcu"];
+      activeFilters.universe[it.dataset.universe];
     var show = okQ && okF;
     it.classList.toggle("hidden", !show);
     if(show) shown++;
@@ -1076,14 +1229,14 @@ function apply(){
     s.classList.toggle("hidden", !s.querySelector(".item:not(.hidden)"));
   });
   /* phase nav mirrors the timeline: a chip shows only if its phase has visible titles,
-     and a saga group only if its saga does (covers type/universe filters and search) */
+     and a saga's name + run only if its saga does (covers type/universe filters and search) */
   chipsEl.classList.toggle("hidden", orderMode === "chrono");
   if(orderMode !== "chrono"){
     chipBtns.forEach(function(b){
       var phase = document.getElementById(b.dataset.target);
       b.classList.toggle("hidden", !phase || phase.classList.contains("hidden"));
     });
-    chipsEl.querySelectorAll(".phase-group").forEach(function(group){
+    chipsEl.querySelectorAll(".phase-saga").forEach(function(group){
       var saga = document.getElementById("saga-" + group.dataset.saga);
       group.classList.toggle("hidden", !saga || saga.classList.contains("hidden"));
     });
@@ -1093,7 +1246,10 @@ function apply(){
   statusEl.classList.toggle("hidden", !active || shown===0);
   if(active && shown>0) statusEl.innerHTML = "נמצאו <b>"+shown+"</b> כותרות";
   noRes.classList.toggle("hidden", shown!==0);
+  drawerDoneBtn.textContent = shown === 0 ? "אין כותרות מתאימות"
+    : shown === 1 ? "הצגת כותרת אחת" : "הצגת " + shown + " כותרות";
   syncNavH();
+  updateChipsFade();
   onScroll();
 }
 searchEl.addEventListener("input", apply);
@@ -1101,10 +1257,8 @@ searchEl.addEventListener("focus", function(){ setNavHidden(false); scrollAnchor
 function resetSearch(){ searchEl.value=""; apply(); searchEl.focus(); }
 clearBtn.addEventListener("click", resetSearch);
 document.getElementById("noResultsClear").addEventListener("click", function(){
-  Object.keys(activeFilters).forEach(function(dim){
-    Object.keys(activeFilters[dim]).forEach(function(k){ activeFilters[dim][k] = true; });
-  });
-  activeFilters.universe.bonus = false;
+  Object.keys(activeFilters.type).forEach(function(k){ activeFilters.type[k] = true; });
+  activeFilters.universe = defaultUniverse();
   syncFilterButtons();
   resetSearch();
 });
@@ -1113,11 +1267,7 @@ document.getElementById("filters").addEventListener("click", function(e){
   if(btn.dataset.order){
     if(btn.dataset.order === orderMode) return;
     orderMode = btn.dataset.order;
-    document.querySelectorAll("#filters button[data-order]").forEach(function(b){
-      var on = b.dataset.order === orderMode;
-      b.classList.toggle("on", on);
-      b.setAttribute("aria-pressed", on ? "true" : "false");
-    });
+    syncFilterButtons();
     buildTimeline();
     apply();
     return;
@@ -1131,6 +1281,57 @@ document.getElementById("filters").addEventListener("click", function(e){
   syncFilterButtons();
   apply();
 });
+
+/* filters drawer: bottom sheet on mobile, side panel on desktop.
+   Filters apply live behind it; the done button just closes and reports
+   how many titles are showing. */
+var drawerEl = document.getElementById("filtersDrawer");
+var drawerOverlay = document.getElementById("drawerOverlay");
+var drawerCloseBtn = document.getElementById("drawerClose");
+var drawerReturnFocus = null;
+function openDrawer(){
+  drawerReturnFocus = document.activeElement;
+  drawerOverlay.classList.add("open");
+  drawerEl.classList.add("open");
+  drawerEl.setAttribute("aria-hidden", "false");
+  filtersBtn.setAttribute("aria-expanded", "true");
+  document.body.classList.add("drawer-open");
+  drawerCloseBtn.focus({preventScroll:true});
+}
+function closeDrawer(){
+  if(!drawerEl.classList.contains("open")) return;
+  drawerOverlay.classList.remove("open");
+  drawerEl.classList.remove("open");
+  filtersBtn.setAttribute("aria-expanded", "false");
+  document.body.classList.remove("drawer-open");
+  if(drawerReturnFocus) drawerReturnFocus.focus({preventScroll:true});
+  drawerEl.setAttribute("aria-hidden", "true");
+}
+filtersBtn.addEventListener("click", openDrawer);
+drawerOverlay.addEventListener("click", closeDrawer);
+drawerCloseBtn.addEventListener("click", closeDrawer);
+drawerDoneBtn.addEventListener("click", closeDrawer);
+document.addEventListener("keydown", function(e){
+  if(!drawerEl.classList.contains("open")) return;
+  if(e.key === "Escape"){ closeDrawer(); return; }
+  if(e.key !== "Tab") return;
+  var focusable = Array.prototype.slice.call(
+    drawerEl.querySelectorAll("button:not([disabled])"));
+  if(!focusable.length) return;
+  var first = focusable[0], last = focusable[focusable.length - 1];
+  if(e.shiftKey && document.activeElement === first){ e.preventDefault(); last.focus(); }
+  else if(!e.shiftKey && document.activeElement === last){ e.preventDefault(); first.focus(); }
+});
+filtersResetBtn.addEventListener("click", function(){
+  var orderChanged = orderMode !== "release";
+  orderMode = "release";
+  activeFilters.type = {film:true, series:true, special:true};
+  activeFilters.universe = defaultUniverse();
+  syncFilterButtons();
+  if(orderChanged) buildTimeline();
+  apply();
+});
+syncFilterButtons();
 apply();
 
 /* countdown to 13.01.2027 */
