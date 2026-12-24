@@ -536,14 +536,6 @@
 
     footer .socials a {
         color: #000
-    }
-
-    .socials svg.link-icon {
-        fill: none;
-        stroke: currentColor;
-        stroke-width: 2.2;
-        stroke-linecap: round;
-        stroke-linejoin: round
     }/* UX: sticky nav, search */
     .sticky-nav {
         position: sticky;
@@ -971,6 +963,119 @@
 
     .legal-body li {
         margin-top: 6px
+    }/* negishim widget: pin to the bottom-right, 12px from the right edge and
+       12px from the bottom (same margin on both sides). negishim only supports
+       a top offset (pixel_from_start), so mirror its own geometry instead: the
+       menu items stack upward from the button with the same offsets negishim
+       uses downward (desktop: first item 49px above the button's bottom edge,
+       then every 47px; its mobile mode, under 991px wide: 40px, then every
+       38px). Items keep negishim's order outward from the button:
+       1, 2, 3, 4, 10, 5, 6, 7, 11, 9, 8. The !important rules win over both
+       negishim's generated stylesheet and the inline top values its open/close
+       animation sets, so the menu opens upward and is not cut off. */
+    :root {
+        --a11y-bottom: calc(12px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)))
+    }
+
+    .btn_accessibility {
+        top: auto !important;
+        bottom: var(--a11y-bottom) !important;
+        right: 12px !important
+    }
+
+    .btn_accessibility_action {
+        top: auto !important;
+        right: 12px !important
+    }
+
+    #accessibility_action1 {
+        bottom: calc(var(--a11y-bottom) + 49px) !important
+    }
+
+    #accessibility_action2 {
+        bottom: calc(var(--a11y-bottom) + 96px) !important
+    }
+
+    #accessibility_action3 {
+        bottom: calc(var(--a11y-bottom) + 143px) !important
+    }
+
+    #accessibility_action4 {
+        bottom: calc(var(--a11y-bottom) + 190px) !important
+    }
+
+    #accessibility_action10 {
+        bottom: calc(var(--a11y-bottom) + 237px) !important
+    }
+
+    #accessibility_action5 {
+        bottom: calc(var(--a11y-bottom) + 284px) !important
+    }
+
+    #accessibility_action6 {
+        bottom: calc(var(--a11y-bottom) + 331px) !important
+    }
+
+    #accessibility_action7 {
+        bottom: calc(var(--a11y-bottom) + 378px) !important
+    }
+
+    #accessibility_action11 {
+        bottom: calc(var(--a11y-bottom) + 425px) !important
+    }
+
+    #accessibility_action9 {
+        bottom: calc(var(--a11y-bottom) + 472px) !important
+    }
+
+    #accessibility_action8 {
+        bottom: calc(var(--a11y-bottom) + 519px) !important
+    }
+
+    @media (max-width: 990px) {
+        #accessibility_action1 {
+            bottom: calc(var(--a11y-bottom) + 40px) !important
+        }
+
+        #accessibility_action2 {
+            bottom: calc(var(--a11y-bottom) + 78px) !important
+        }
+
+        #accessibility_action3 {
+            bottom: calc(var(--a11y-bottom) + 116px) !important
+        }
+
+        #accessibility_action4 {
+            bottom: calc(var(--a11y-bottom) + 154px) !important
+        }
+
+        #accessibility_action10 {
+            bottom: calc(var(--a11y-bottom) + 192px) !important
+        }
+
+        #accessibility_action5 {
+            bottom: calc(var(--a11y-bottom) + 230px) !important
+        }
+
+        #accessibility_action6 {
+            bottom: calc(var(--a11y-bottom) + 268px) !important
+        }
+
+        #accessibility_action7 {
+            bottom: calc(var(--a11y-bottom) + 306px) !important
+        }
+
+        #accessibility_action11 {
+            bottom: calc(var(--a11y-bottom) + 344px) !important
+        }
+
+        #accessibility_action9 {
+            bottom: calc(var(--a11y-bottom) + 382px) !important
+        }
+
+        #accessibility_action8 {
+            bottom: calc(var(--a11y-bottom) + 420px) !important
+        }
     }
     </style>
     <a class="skip-link" href="#main-content" data-font-size="16" data-font-size-type="px">דלג לתוכן העיקרי</a>
@@ -980,9 +1085,8 @@
         <p class="tagline" data-line-height="25.575001px">שי ואסף הם שני אלה שמדברים על מארוול, קולנוע וטלויזיה.</p>
         <div class="socials" data-font-size="16" data-font-size-type="px">
             <a href="https://linktr.ee/shney.ele" target="_blank" rel="noopener" title="לינקטרי" aria-label="לינקטרי של שני אלה (נפתח בחלון חדש)" data-font-size="16" data-font-size-type="px">
-                <svg class="link-icon" viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M10 14a5 5 0 0 0 7.1 0l2.4-2.4a5 5 0 0 0-7.1-7.1L11 5.9"></path>
-                    <path d="M14 10a5 5 0 0 0-7.1 0L4.5 12.4a5 5 0 0 0 7.1 7.1L13 18.1"></path>
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <path fill="currentColor" d="m13.73635 5.85251 4.00467 -4.11665 2.3248 2.3808 -4.20064 4.00466h5.9085v3.30473h-5.9365l4.22865 4.10766 -2.3248 2.3338L12.0005 12.099l-5.74052 5.76852 -2.3248 -2.3248 4.22864 -4.10766h-5.9375V8.12132h5.9085L3.93417 4.11666l2.3248 -2.3808 4.00468 4.11665V0h3.4727zm-3.4727 10.30614h3.4727V24h-3.4727z"></path>
                 </svg>
             </a>
             <a href="https://www.youtube.com/@shney.ele.2" target="_blank" rel="noopener" title="יוטיוב" aria-label="יוטיוב (נפתח בחלון חדש)" data-font-size="16" data-font-size-type="px">
@@ -2082,9 +2186,8 @@
             </div>
             <div class="socials" data-font-size="16" data-font-size-type="px">
                 <a href="https://linktr.ee/shney.ele" target="_blank" rel="noopener" title="לינקטרי" aria-label="לינקטרי של שני אלה (נפתח בחלון חדש)" data-font-size="16" data-font-size-type="px">
-                    <svg class="link-icon" viewBox="0 0 24 24" aria-hidden="true">
-                        <path d="M10 14a5 5 0 0 0 7.1 0l2.4-2.4a5 5 0 0 0-7.1-7.1L11 5.9"></path>
-                        <path d="M14 10a5 5 0 0 0-7.1 0L4.5 12.4a5 5 0 0 0 7.1 7.1L13 18.1"></path>
+                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                        <path fill="currentColor" d="m13.73635 5.85251 4.00467 -4.11665 2.3248 2.3808 -4.20064 4.00466h5.9085v3.30473h-5.9365l4.22865 4.10766 -2.3248 2.3338L12.0005 12.099l-5.74052 5.76852 -2.3248 -2.3248 4.22864 -4.10766h-5.9375V8.12132h5.9085L3.93417 4.11666l2.3248 -2.3808 4.00468 4.11665V0h3.4727zm-3.4727 10.30614h3.4727V24h-3.4727z"></path>
                     </svg>
                 </a>
                 <a href="https://www.youtube.com/@shney.ele.2" target="_blank" rel="noopener" title="יוטיוב" aria-label="יוטיוב (נפתח בחלון חדש)" data-font-size="16" data-font-size-type="px">
@@ -2405,7 +2508,7 @@
     <div class="accessibility_component accessibility_div_wrap" style="display:none;position:relative;z-index:2147483647;">
         <a role="button" tabindex="1" href="javascript:void(0);" onclick="StartAccessibility();return false;" class="btn_accessibility accessibility_component" title="לחץ להפעלת אפשרויות נגישות">
             <span class="accessibility_component">נגישות</span>
-            <img id="accessibility_icon" src="https://www.negishim.com/accessibility/wheelchair.ashx?is_pro=1&amp;fps=bc19da9dd592833742fa043b7b96ea33&amp;v=255&amp;css_style=2&amp;src=&amp;purl=&amp;ii=1798113058887" alt="נגישות" class="accessibility_component" aria-hidden="true">
+            <img id="accessibility_icon" src="https://www.negishim.com/accessibility/wheelchair.ashx?is_pro=1&amp;fps=bc19da9dd592833742fa043b7b96ea33&amp;v=255&amp;css_style=2&amp;src=&amp;purl=&amp;ii=1798113562729" alt="נגישות" class="accessibility_component" aria-hidden="true">
         </a>
         <div id="accessibility_action1" class="btn_accessibility_action accessibility_component" style="z-index:2147483646;" title="תפריט נגישות" aria-hidden="true">
             <img src="https://www.negishim.com/accessibility/menu_18_white.png" alt="menu" class="accessibility_component" aria-hidden="true">
