@@ -21,6 +21,22 @@ gtag('js', new Date());
 gtag('config', 'G-NXMMEWMMDT');
 </script>
 <meta name="description" content="סדר הצפייה ביקום הקולנועי של מארוול — סרטי וסדרות ה־MCU לפי סדר יציאה או סדר כרונולוגי, של שני אלה.">
+<meta name="theme-color" content="#0a0a0c">
+<link rel="canonical" href="https://zingera.github.io/mcu-watch-order/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="he_IL">
+<meta property="og:site_name" content="שני אלה">
+<meta property="og:title" content="סדר הצפייה ביקום הקולנועי של מארוול">
+<meta property="og:description" content="כל הסרטים והסדרות, לפי הסדר, מאת שי ואסף — שני אלה שמדברים על מארוול, קולנוע וטלויזיה.">
+<meta property="og:url" content="https://zingera.github.io/mcu-watch-order/">
+<meta property="og:image" content="https://zingera.github.io/mcu-watch-order/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="סדר הצפייה ביקום הקולנועי של מארוול — שני אלה">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="סדר הצפייה ביקום הקולנועי של מארוול">
+<meta name="twitter:description" content="כל הסרטים והסדרות, לפי הסדר, מאת שי ואסף — שני אלה שמדברים על מארוול, קולנוע וטלויזיה.">
+<meta name="twitter:image" content="https://zingera.github.io/mcu-watch-order/og-image.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Hebrew:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -248,15 +264,21 @@ main{padding-bottom:30px}
    shifted up by --halo-y, so as the halo fades with scroll the cover
    fades at the same rate and melts into the background around it with
    no tinted rectangle left behind. The cover's own mask fades it in
-   above the title and out below the subtitle; once the head sticks
-   (.stuck, set in JS) the top fade is dropped so no card shows
-   through the strip between the nav and the title. The nav / chips /
+   above the title and out below the subtitle while the head is in
+   flow; once the head sticks (.stuck, set in JS) the mask is dropped
+   entirely, so the cover is opaque edge to edge — a bottom fade
+   there is a half-transparent black layer over the card passing
+   underneath, which reads as a dark band across the card's top.
+   The hard bottom edge is invisible against the page because the
+   cover reproduces the background (halo clone included) at that
+   exact scroll point, and the card simply clips under the head.
+   The nav / chips /
    mini bars above need no clone: their translucent blurred backdrop
    already takes on the background color at their scroll point. */
 .saga-cover{position:absolute;top:0;bottom:0;left:50%;width:100vw;transform:translateX(-50%);z-index:-1;pointer-events:none;overflow:hidden;background:var(--bg);
   -webkit-mask-image:linear-gradient(180deg,transparent,#000 44px,#000 80%,transparent);
           mask-image:linear-gradient(180deg,transparent,#000 44px,#000 80%,transparent)}
-.saga-head.stuck .saga-cover{-webkit-mask-image:linear-gradient(180deg,#000 80%,transparent);mask-image:linear-gradient(180deg,#000 80%,transparent)}
+.saga-head.stuck .saga-cover{-webkit-mask-image:none;mask-image:none}
 .saga-cover::before{content:"";position:absolute;left:0;right:0;top:calc(-1*var(--halo-y,0px));height:560px;
   background:radial-gradient(720px 430px at calc(50% + min(26vw,340px)) -130px,color-mix(in srgb,var(--hue) 17%,transparent),transparent 72%),
              linear-gradient(180deg,color-mix(in srgb,var(--hue) 9%,transparent),transparent 78%);
@@ -1278,7 +1300,7 @@ chipsEl.addEventListener("click", function(e){
 });
 
 /* saga heads: mark the one currently stuck under the nav so its cover
-   goes fully opaque at the top (see .saga-head.stuck .saga-cover);
+   goes fully opaque edge to edge (see .saga-head.stuck .saga-cover);
    unstuck heads keep the fade-in above the title. Also feed each head
    --halo-y: how far its saga's top has scrolled above the head's top,
    which shifts the cover's halo clone (and the rail segment) so the
